@@ -6,8 +6,16 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -q JungleMonkeys-hands-connected.zip -d extracted
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          test -f "$PROJECT_DIR/app/build.gradle.kts"
 
       - uses: actions/setup-java@v4
         with:
@@ -18,9 +26,11 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - run: gradle :app:assembleDebug --stacktrace
+      - name: Build APK
+        run: gradle -p "$PROJECT_DIR" :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: JungleMonkeys-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

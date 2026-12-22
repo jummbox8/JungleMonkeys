@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var preview: PreviewView
     private lateinit var handOverlay: HandOverlay
+
     private var tracker: HandTracker? = null
     private val executor = Executors.newSingleThreadExecutor()
 
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
         val layout = FrameLayout(this)
         layout.addView(preview)
         layout.addView(handOverlay)
+
         setContentView(layout)
 
         if (checkSelfPermission(Manifest.permission.CAMERA) ==
@@ -99,6 +101,7 @@ class MainActivity : ComponentActivity() {
 
             future.get().apply {
                 unbindAll()
+
                 bindToLifecycle(
                     this@MainActivity,
                     CameraSelector.DEFAULT_BACK_CAMERA,
@@ -170,10 +173,12 @@ class HandOverlay(context: Context) : View(context) {
 
         val drawW = imageW * scale
         val drawH = imageH * scale
+
         val offsetX = (width - drawW) / 2f
         val offsetY = (height - drawH) / 2f
 
         val hands = result?.landmarks().orEmpty()
+
         val sortedHands = hands.sortedBy {
             it.firstOrNull()?.x() ?: 0.5f
         }
@@ -186,6 +191,7 @@ class HandOverlay(context: Context) : View(context) {
             if (hand.isEmpty()) return@forEachIndexed
 
             val wrist = hand[0]
+
             val wristX = offsetX + wrist.x() * drawW
             val wristY = offsetY + wrist.y() * drawH
 
